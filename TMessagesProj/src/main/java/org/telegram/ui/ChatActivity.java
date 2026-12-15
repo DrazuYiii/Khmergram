@@ -473,6 +473,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem topicsPanelItem;
     private TopicsSidePanel topicsPanel;
     private ActionBarMenuItem.Item translateItem;
+    private boolean khmerGramScamWarningShown;
     private ActionBarMenuItem searchIconItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
@@ -1731,6 +1732,9 @@ public class ChatActivity extends BaseFragment implements
     private final static int charge_fee = 72;
 
     private final static int chat_menu_topic_create = 73;
+    private final static int khmergram_quick_replies = 76;
+    private final static int khmergram_chat_id = 77;
+    private final static int khmergram_safety_check = 78;
     private final static int chat_menu_topics_panel = 75;
 
     private final static int id_chat_compose_panel = 1000;
@@ -4089,6 +4093,12 @@ public class ChatActivity extends BaseFragment implements
                     if (!getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId(), true)) {
                         updateTopPanel(true);
                     }
+                } else if (id == khmergram_quick_replies) {
+                    showKhmerGramQuickReplies();
+                } else if (id == khmergram_chat_id) {
+                    showKhmerGramChatId();
+                } else if (id == khmergram_safety_check) {
+                    showKhmerGramSafetyCheck();
                 } else if (id == call || id == video_call) {
                     if (currentUser != null && getParentActivity() != null) {
                         VoIPHelper.startCall(currentUser, id == video_call, userInfo != null && userInfo.video_calls_available, getParentActivity(), getMessagesController().getUserFull(currentUser.id), getAccountInstance());
@@ -4498,6 +4508,9 @@ public class ChatActivity extends BaseFragment implements
             }
             translateItem = headerItem.lazilyAddSubItem(translate, R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage));
             updateTranslateItemVisibility();
+            headerItem.lazilyAddSubItem(khmergram_quick_replies, R.drawable.msg_reply_small, LocaleController.getString(R.string.KhmerGramQuickReplies));
+            headerItem.lazilyAddSubItem(khmergram_chat_id, R.drawable.msg_info, LocaleController.getString(R.string.KhmerGramChatId));
+            headerItem.lazilyAddSubItem(khmergram_safety_check, R.drawable.msg_warning, LocaleController.getString(R.string.KhmerGramSafetyCheck));
             if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
                 headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportChat));
             }
@@ -28548,6 +28561,7 @@ public class ChatActivity extends BaseFragment implements
     public void onBecomeFullyVisible() {
         isFullyVisible = true;
         super.onBecomeFullyVisible();
+        checkKhmerGramScamWarning();
         if (showCloseChatDialogLater) {
             showDialog(closeChatDialog);
         }
@@ -38251,7 +38265,7 @@ public class ChatActivity extends BaseFragment implements
         } catch (Exception e) {
             FileLog.e(e);
         }
-        if (forceAlert || AndroidUtilities.shouldShowUrlInAlert(url)) {
+        if (forceAlert || AndroidUtilities.shouldShowUrlInAlert(url) || KhmerGramSafety.isSuspiciousUrl(url)) {
             if (type == 0 || type == 2) {
                 boolean forceNotInternalForApps = false;
                 if (span instanceof URLSpanReplacement && ((URLSpanReplacement) span).getTextStyleRun() != null && (((URLSpanReplacement) span).getTextStyleRun().flags & TextStyleSpan.FLAG_STYLE_TEXT_URL) != 0) {
@@ -38281,6 +38295,95 @@ public class ChatActivity extends BaseFragment implements
         req.media = media;
         req.fullscreen = fullscreen;
         getConnectionsManager().sendRequest(req, null);
+    }
+
+    // KhmerGram daily-use + anti-scam helpers. Warnings only: nothing is
+    // blocked, deleted or sent on the user's behalf.
+    private int khmerGramScanRecentMessages() {
+        int checked = 0;
+        for (int i = messages.size() - 1; i >= 0 && checked < 30; i--) {
+            MessageObject message = messages.get(i);
+            if (message == null || message.messageOwner == null || message.isOut() || message.isSponsored()) {
+                continue;
+            }
+            checked++;
+            int risk = KhmerGramSafety.riskForText(message.messageOwner.message);
+            if (risk != KhmerGramSafety.RISK_NONE) {
+                return risk;
+            }
+        }
+        return KhmerGramSafety.RISK_NONE;
+    }
+
+    private void checkKhmerGramScamWarning() {
+        if (khmerGramScamWarningShown || getContext() == null || messages.isEmpty()) {
+            return;
+        }
+        int risk = khmerGramScanRecentMessages();
+        if (risk != KhmerGramSafety.RISK_NONE) {
+            khmerGramScamWarningShown = true;
+            BulletinFactory.of(this)
+                .createSimpleBulletin(R.raw.chats_infotip,
+                    LocaleController.getString(R.string.KhmerGramScamWarningTitle),
+                    LocaleController.getString(KhmerGramSafety.warningStringRes(risk)))
+                .show(true);
+        }
+    }
+
+    private void showKhmerGramSafetyCheck() {
+        int risk = khmerGramScanRecentMessages();
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), getResourceProvider());
+        builder.setTitle(LocaleController.getString(R.string.KhmerGramScamWarningTitle));
+        builder.setMessage(LocaleController.getString(KhmerGramSafety.warningStringRes(risk))
+            + "\n\n" + LocaleController.getString(R.string.KhmerGramSafetyChecklist));
+        builder.setPositiveButton(LocaleController.getString(R.string.Close), null);
+        showDialog(builder.create());
+    }
+
+    private void showKhmerGramChatId() {
+        StringBuilder text = new StringBuilder();
+        text.append("Dialog ID: ").append(getDialogId());
+        if (currentUser != null) {
+            text.append("\nUser ID: ").append(currentUser.id);
+        }
+        if (currentChat != null) {
+            text.append("\nChat ID: ").append(currentChat.id);
+        }
+        final String idText = text.toString();
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), getResourceProvider());
+        builder.setTitle(LocaleController.getString(R.string.KhmerGramIdTitle));
+        builder.setMessage(idText);
+        builder.setPositiveButton(LocaleController.getString(R.string.Copy), (dialog, which) -> {
+            AndroidUtilities.addToClipboard(idText);
+            BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check,
+                LocaleController.getString(R.string.KhmerGramIdCopied)).show();
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Close), null);
+        showDialog(builder.create());
+    }
+
+    private void showKhmerGramQuickReplies() {
+        CharSequence[] templates = new CharSequence[KhmerGramSafety.QUICK_REPLY_RES.length];
+        for (int i = 0; i < templates.length; i++) {
+            templates[i] = LocaleController.getString(KhmerGramSafety.QUICK_REPLY_RES[i]);
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), getResourceProvider());
+        builder.setTitle(LocaleController.getString(R.string.KhmerGramQuickReplies));
+        builder.setItems(templates, (dialog, which) -> {
+            if (chatActivityEnterView == null) {
+                return;
+            }
+            // Insert into the input only; the user reviews and sends manually.
+            CharSequence current = chatActivityEnterView.getFieldText();
+            String template = templates[which].toString();
+            if (current != null && current.length() > 0) {
+                chatActivityEnterView.setFieldText(current + " " + template);
+            } else {
+                chatActivityEnterView.setFieldText(template);
+            }
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Close), null);
+        showDialog(builder.create());
     }
 
     private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {

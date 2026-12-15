@@ -797,6 +797,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
         items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
         items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
+        items.add(SettingCell.Factory.of(27, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.KhmerGramSecurityCenter), getString(R.string.KhmerGramSecurityCenterInfo)));
         items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
         items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
         items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
@@ -918,6 +919,33 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             case 3:
                 presentSettingFragment(new PrivacySettingsActivity());
                 break;
+            case 27: {
+                // KhmerGram Security Center: checklist + shortcuts to existing screens.
+                CharSequence[] choices = new CharSequence[]{
+                    getString(R.string.KhmerGramOpenDevices),
+                    getString(R.string.KhmerGramOpenTwoStep),
+                    getString(R.string.KhmerGramOpenPasscode)
+                };
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                builder.setTitle(getString(R.string.KhmerGramSecurityCenter));
+                builder.setItems(choices, (dialog, which) -> {
+                    if (which == 0) {
+                        presentSettingFragment(new SessionsActivity(0));
+                    } else if (which == 1) {
+                        presentSettingFragment(new TwoStepVerificationActivity());
+                    } else {
+                        presentSettingFragment(new PasscodeActivity(PasscodeActivity.TYPE_SETUP_CODE));
+                    }
+                });
+                builder.setNegativeButton(getString(R.string.Close), null);
+                AlertDialog.Builder checklist = new AlertDialog.Builder(getParentActivity());
+                checklist.setTitle(getString(R.string.KhmerGramSecurityCenter));
+                checklist.setMessage(getString(R.string.KhmerGramSafetyChecklist));
+                checklist.setPositiveButton(getString(R.string.Continue), (dialog, which) -> showDialog(builder.create()));
+                checklist.setNegativeButton(getString(R.string.Close), null);
+                showDialog(checklist.create());
+                break;
+            }
             case 5:
                 presentSettingFragment(new NotificationsSettingsActivity());
                 break;
