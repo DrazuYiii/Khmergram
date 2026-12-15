@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">KhmerGram</string>
-    <string name="AppNameBeta">KhmerGram Beta</string>
-    <string name="KhmerGramUnofficialNotice">KhmerGram ជា app ក្រៅផ្លូវការ (unofficial) មិនមែនជារបស់ Telegram ទេ។\nUnofficial third-party client. Not affiliated with Telegram. Uses the Telegram API.</string>
-    <string name="KhmerGramTerms">KhmerGram Terms of Service</string>
-    <string name="KhmerGramPrivacy">KhmerGram Privacy Policy</string>
+    <string name="AppName">KHGram</string>
+    <string name="AppNameBeta">KHGram Beta</string>
+    <string name="KhmerGramUnofficialNotice">KHGram ជា app ក្រៅផ្លូវការ (unofficial) មិនមែនជារបស់ Telegram ទេ។\nUnofficial third-party client. Not affiliated with Telegram. Uses the Telegram API.</string>
+    <string name="KhmerGramTerms">KHGram Terms of Service</string>
+    <string name="KhmerGramPrivacy">KHGram Privacy Policy</string>
     <string name="KhmerGramTermsUrl">https://khmergram.stillchooseyou.site/terms</string>
     <string name="KhmerGramPrivacyUrl">https://khmergram.stillchooseyou.site/privacy</string>
     <string name="KhmerGramSecurityCenter">មជ្ឈមណ្ឌលសុវត្ថិភាព / Security Center</string>
@@ -1847,8 +1847,8 @@
     <string name="NotificationGroupFew">%1$s sent %3$s to the group %2$s</string>
     <string name="NotificationGroupAlbum">%1$s sent an album to the group %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s forwarded %3$s to the group %2$s</string>
-    <string name="NotificationHiddenName">KhmerGram</string>
-    <string name="NotificationHiddenChatName">KhmerGram</string>
+    <string name="NotificationHiddenName">KHGram</string>
+    <string name="NotificationHiddenChatName">KHGram</string>
     <string name="NotificationHiddenChatUserName">User</string>
     <string name="NotificationHiddenMessage">New message</string>
     <string name="Reply">Reply</string>
@@ -2666,7 +2666,7 @@
     <string name="DirectShareInfo">Show recent chats in Android share menu</string>
     <string name="Emoji">Emoji</string>
     <string name="LargeEmoji">Large Emoji</string>
-    <string name="TelegramVersion">KhmerGram %1$s\nUnofficial third-party client — not affiliated with Telegram</string>
+    <string name="TelegramVersion">KHGram %1$s\nUnofficial third-party client — not affiliated with Telegram</string>
     <string name="DebugMenu">Debug Menu</string>
     <string name="DebugMenuLongPress">Long press again for debug menu</string>
     <string name="DebugSendLogs">Send Logs</string>
@@ -4250,14 +4250,14 @@
     <string name="ViewMessageStatistic">Message Statistic</string>
     <string name="ViewMessage">Open Message</string>
     <!--Intro view-->
-    <string name="Page1Title">KhmerGram</string>
+    <string name="Page1Title">KHGram</string>
     <string name="Page2Title">Fast</string>
     <string name="Page3Title">Free</string>
     <string name="Page4Title">Secure</string>
     <string name="Page5Title">Powerful</string>
     <string name="Page6Title">Cloud-Based</string>
-    <string name="Page1Message">**KhmerGram** ជា app ក្រៅផ្លូវការ មិនមែនជារបស់ Telegram ទេ។\n**Unofficial** third-party client using the Telegram API. Not affiliated with Telegram.</string>
-    <string name="Page2Message">**KhmerGram** delivers messages fast,\nwith a Khmer-first interface.</string>
+    <string name="Page1Message">**KHGram** ជា app ក្រៅផ្លូវការ មិនមែនជារបស់ Telegram ទេ។\n**Unofficial** third-party client using the Telegram API. Not affiliated with Telegram.</string>
+    <string name="Page2Message">**KHGram** delivers messages fast,\nwith a Khmer-first interface.</string>
     <string name="Page3Message">**Telegram** provides free unlimited cloud storage for chats and media.</string>
     <string name="Page4Message">**Telegram** keeps your messages safe\nfrom hacker attacks.</string>
     <string name="Page5Message">**Telegram** has no limits on\nthe size of your media and chats.</string>
