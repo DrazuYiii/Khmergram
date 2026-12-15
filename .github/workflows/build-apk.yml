@@ -13,8 +13,13 @@ name: Build KhmerGram APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [master, main]
+    inputs:
+      mode:
+        description: 'test = arm64-v8a only (fast, own phone) / release = universal 4 ABI (public)'
+        type: choice
+        options: [test, release]
+        default: test
+  # Manual only: a push trigger would start a long universal build on every commit.
 
 jobs:
   build:
@@ -26,6 +31,17 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.android/build-cache
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -97,12 +113,21 @@ jobs:
           JSON
           fi
 
-      - name: Build debug APK (afat, universal ABI incl. arm64-v8a)
-        run: ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
+      - name: Build debug APK
+        env:
+          MODE: ${{ inputs.mode || 'release' }}
+        run: |
+          echo "Build mode: $MODE"
+          if [ "$MODE" = "test" ]; then
+            # Fast test build: arm64-v8a only. Public release keeps all 4 ABIs.
+            sed -i 's/abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"/abiFilters "arm64-v8a"/' TMessagesProj_App/build.gradle
+            grep -n abiFilters TMessagesProj_App/build.gradle
+          fi
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: khmergram-debug-apk
+          name: khmergram-${{ inputs.mode || 'release' }}-apk
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
