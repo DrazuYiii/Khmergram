@@ -5,8 +5,8 @@
     <string name="KhmerGramUnofficialNotice">KHGram ជា app ក្រៅផ្លូវការ (unofficial) មិនមែនជារបស់ Telegram ទេ។\nUnofficial third-party client. Not affiliated with Telegram. Uses the Telegram API.</string>
     <string name="KhmerGramTerms">KHGram Terms of Service</string>
     <string name="KhmerGramPrivacy">KHGram Privacy Policy</string>
-    <string name="KhmerGramTermsUrl">https://khmergram.stillchooseyou.site/terms</string>
-    <string name="KhmerGramPrivacyUrl">https://khmergram.stillchooseyou.site/privacy</string>
+    <string name="KhmerGramTermsUrl">https://khgram.stillchooseyou.site/terms</string>
+    <string name="KhmerGramPrivacyUrl">https://khgram.stillchooseyou.site/privacy</string>
     <string name="KhmerGramSecurityCenter">មជ្ឈមណ្ឌលសុវត្ថិភាព / Security Center</string>
     <string name="KhmerGramSecurityCenterInfo">ការពារគណនីពីការហេក / Protect your account from hacking</string>
     <string name="KhmerGramSafetyChecklist">កុំផ្ញើលេខកូដចូល (OTP) ទៅនរណាម្នាក់ ទោះគេអះអាងថាជា Telegram ក៏ដោយ។\nបើក Two-Step Verification និង Passcode។\nពិនិត្យ Devices ជាប្រចាំ ហើយបញ្ចប់ session ដែលមិនស្គាល់។\nប្រយ័ត្ន link ខ្លី និង link ដែលមើលទៅដូច Telegram។\n\nNever share your login/OTP code with anyone, even if they claim to be Telegram.\nEnable Two-Step Verification and a Passcode.\nCheck Devices regularly and end sessions you do not recognize.\nBe careful with shortened and lookalike links.</string>
