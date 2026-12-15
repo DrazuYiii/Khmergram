@@ -1,3 +1,19 @@
+# KhmerGram — Unofficial Telegram Client
+
+> **Unofficial notice:** KhmerGram is an unofficial third-party client. It is
+> not affiliated with, endorsed by, or sponsored by Telegram. It uses the
+> Telegram API and is part of the Telegram ecosystem. "Telegram" is a
+> trademark of its respective owner. KhmerGram does not use the official
+> Telegram name as its title or the official Telegram logo.
+>
+> KhmerGram ជា app ក្រៅផ្លូវការ មិនមែនជារបស់ Telegram ទេ។
+>
+> Based on the GPL-licensed Telegram for Android source below; modified
+> source is published under the same licence. See `docs/TERMS.md` and
+> `docs/PRIVACY.md`. Build credentials (api_id/api_hash) are injected at
+> build time from CI secrets and are never committed to this repository.
+
+---
 ## Telegram messenger for Android
 
 [Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
