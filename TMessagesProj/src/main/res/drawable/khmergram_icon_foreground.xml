@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KhmerGram original launcher foreground: amber chat bubble with three dots. -->
+<!-- KhmerGram K-crown launcher foreground: royal gold crown over geometric K. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- 3-point royal crown -->
     <path
-        android:fillColor="#F5A623"
-        android:pathData="M34,26h40a10,10 0 0 1 10,10v26a10,10 0 0 1 -10,10H52l-14,12v-12h-4a10,10 0 0 1 -10,-10V36a10,10 0 0 1 10,-10z" />
+        android:fillColor="#F5B727"
+        android:pathData="M37,40 L35,30 L44,35 L54,24 L64,35 L73,30 L71,40 Z" />
     <path
-        android:fillColor="#0B5D56"
-        android:pathData="M40,49m-4.5,0a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0" />
+        android:fillColor="#F5B727"
+        android:pathData="M37,41.5 L71,41.5 L71,44 L37,44 Z" />
+    <!-- Geometric K -->
     <path
-        android:fillColor="#0B5D56"
-        android:pathData="M54,49m-4.5,0a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0" />
+        android:fillColor="#F5B727"
+        android:pathData="M38,47 L46.5,47 L46.5,80 L38,80 Z" />
     <path
-        android:fillColor="#0B5D56"
-        android:pathData="M68,49m-4.5,0a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0" />
+        android:fillColor="#F5B727"
+        android:pathData="M46.5,61.5 L62,47 L72,47 L54,63.5 L72,80 L62,80 L46.5,65.5 Z" />
 </vector>

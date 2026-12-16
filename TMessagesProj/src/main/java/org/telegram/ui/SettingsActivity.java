@@ -798,6 +798,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
         items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
         items.add(SettingCell.Factory.of(27, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.KhmerGramSecurityCenter), getString(R.string.KhmerGramSecurityCenterInfo)));
+        items.add(SettingCell.Factory.of(28, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.msg_reply_small, getString(R.string.KhmerGramQuickReplies), getString(R.string.KhmerGramQuickRepliesInfo)));
         items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
         items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
         items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
@@ -920,11 +921,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new PrivacySettingsActivity());
                 break;
             case 27: {
-                // KhmerGram Security Center: checklist + shortcuts to existing screens.
+                // KhmerGram Security Center: checklist + shortcuts + backend safety controls.
+                boolean crashOn = KhmerGramBackend.isCrashOptIn(getParentActivity());
                 CharSequence[] choices = new CharSequence[]{
                     getString(R.string.KhmerGramOpenDevices),
                     getString(R.string.KhmerGramOpenTwoStep),
-                    getString(R.string.KhmerGramOpenPasscode)
+                    getString(R.string.KhmerGramOpenPasscode),
+                    getString(R.string.KhmerGramCrashOptIn) + (crashOn ? " [ON]" : " [OFF]"),
+                    getString(R.string.KhmerGramCheckUpdate)
                 };
                 AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                 builder.setTitle(getString(R.string.KhmerGramSecurityCenter));
@@ -933,8 +937,31 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                         presentSettingFragment(new SessionsActivity(0));
                     } else if (which == 1) {
                         presentSettingFragment(new TwoStepVerificationActivity());
-                    } else {
+                    } else if (which == 2) {
                         presentSettingFragment(new PasscodeActivity(PasscodeActivity.TYPE_SETUP_CODE));
+                    } else if (which == 3) {
+                        boolean next = !KhmerGramBackend.isCrashOptIn(getParentActivity());
+                        KhmerGramBackend.setCrashOptIn(getParentActivity(), next);
+                        BulletinFactory.of(SettingsActivity.this).createSimpleBulletin(
+                            next ? R.raw.contact_check : R.raw.chats_infotip,
+                            getString(next ? R.string.KhmerGramCrashOptInOn : R.string.KhmerGramCrashOptInOff)
+                        ).show();
+                    } else {
+                        KhmerGramBackend.checkForUpdate(getParentActivity(), true, info -> {
+                            if (getParentActivity() == null) return;
+                            if (info != null && info.updateAvailable) {
+                                AlertDialog.Builder ub = new AlertDialog.Builder(getParentActivity());
+                                ub.setTitle(LocaleController.formatString(R.string.KhmerGramUpdateTitle, info.versionName));
+                                if (info.notes != null && !info.notes.isEmpty()) {
+                                    ub.setMessage(info.notes);
+                                }
+                                ub.setPositiveButton(getString(R.string.KhmerGramUpdateDownload), (d, w) -> org.telegram.messenger.browser.Browser.openUrl(getParentActivity(), info.downloadUrl));
+                                ub.setNegativeButton(getString(R.string.Close), null);
+                                showDialog(ub.create());
+                            } else {
+                                BulletinFactory.of(SettingsActivity.this).createSimpleBulletin(R.raw.contact_check, getString(R.string.KhmerGramNoUpdate)).show();
+                            }
+                        });
                     }
                 });
                 builder.setNegativeButton(getString(R.string.Close), null);
@@ -946,6 +973,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 showDialog(checklist.create());
                 break;
             }
+            case 28:
+                presentSettingFragment(new KhmerGramQuickRepliesActivity());
+                break;
             case 5:
                 presentSettingFragment(new NotificationsSettingsActivity());
                 break;

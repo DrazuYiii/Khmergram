@@ -1735,6 +1735,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int khmergram_quick_replies = 76;
     private final static int khmergram_chat_id = 77;
     private final static int khmergram_safety_check = 78;
+    private final static int khmergram_report_scam = 79;
     private final static int chat_menu_topics_panel = 75;
 
     private final static int id_chat_compose_panel = 1000;
@@ -4099,6 +4100,8 @@ public class ChatActivity extends BaseFragment implements
                     showKhmerGramChatId();
                 } else if (id == khmergram_safety_check) {
                     showKhmerGramSafetyCheck();
+                } else if (id == khmergram_report_scam) {
+                    showKhmerGramReportScam();
                 } else if (id == call || id == video_call) {
                     if (currentUser != null && getParentActivity() != null) {
                         VoIPHelper.startCall(currentUser, id == video_call, userInfo != null && userInfo.video_calls_available, getParentActivity(), getMessagesController().getUserFull(currentUser.id), getAccountInstance());
@@ -4511,6 +4514,7 @@ public class ChatActivity extends BaseFragment implements
             headerItem.lazilyAddSubItem(khmergram_quick_replies, R.drawable.msg_reply_small, LocaleController.getString(R.string.KhmerGramQuickReplies));
             headerItem.lazilyAddSubItem(khmergram_chat_id, R.drawable.msg_info, LocaleController.getString(R.string.KhmerGramChatId));
             headerItem.lazilyAddSubItem(khmergram_safety_check, R.drawable.msg_warning, LocaleController.getString(R.string.KhmerGramSafetyCheck));
+            headerItem.lazilyAddSubItem(khmergram_report_scam, R.drawable.msg_report, LocaleController.getString(R.string.KhmerGramReportScam));
             if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
                 headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportChat));
             }
@@ -38319,6 +38323,7 @@ public class ChatActivity extends BaseFragment implements
         if (khmerGramScamWarningShown || getContext() == null || messages.isEmpty()) {
             return;
         }
+        KhmerGramSafety.ensureDynamicBlocklistLoaded(getContext());
         int risk = khmerGramScanRecentMessages();
         if (risk != KhmerGramSafety.RISK_NONE) {
             khmerGramScamWarningShown = true;
@@ -38363,26 +38368,87 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void showKhmerGramQuickReplies() {
-        CharSequence[] templates = new CharSequence[KhmerGramSafety.QUICK_REPLY_RES.length];
-        for (int i = 0; i < templates.length; i++) {
-            templates[i] = LocaleController.getString(KhmerGramSafety.QUICK_REPLY_RES[i]);
+        java.util.ArrayList<KhmerGramQuickReplies.Template> list = KhmerGramQuickReplies.getTemplates(getContext());
+        CharSequence[] templates = new CharSequence[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            KhmerGramQuickReplies.Template t = list.get(i);
+            templates[i] = t.title.isEmpty() ? t.text : (t.title + "\n" + t.text);
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), getResourceProvider());
         builder.setTitle(LocaleController.getString(R.string.KhmerGramQuickReplies));
-        builder.setItems(templates, (dialog, which) -> {
-            if (chatActivityEnterView == null) {
+        if (templates.length == 0) {
+            builder.setMessage(LocaleController.getString(R.string.KhmerGramQuickRepliesInfo));
+        } else {
+            builder.setItems(templates, (dialog, which) -> {
+                if (chatActivityEnterView == null || which < 0 || which >= list.size()) {
+                    return;
+                }
+                // Insert into the input only; the user reviews and sends manually.
+                CharSequence current = chatActivityEnterView.getFieldText();
+                String template = list.get(which).text;
+                if (current != null && current.length() > 0) {
+                    chatActivityEnterView.setFieldText(current + " " + template);
+                } else {
+                    chatActivityEnterView.setFieldText(template);
+                }
+            });
+        }
+        builder.setNeutralButton(LocaleController.getString(R.string.KhmerGramQuickReplyManage), (dialog, which) -> presentFragment(new KhmerGramQuickRepliesActivity()));
+        builder.setNegativeButton(LocaleController.getString(R.string.Close), null);
+        showDialog(builder.create());
+    }
+
+    private void showKhmerGramReportScam() {
+        if (getContext() == null) {
+            return;
+        }
+        android.widget.LinearLayout container = new android.widget.LinearLayout(getContext());
+        container.setOrientation(android.widget.LinearLayout.VERTICAL);
+        container.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(8), AndroidUtilities.dp(24), AndroidUtilities.dp(8));
+
+        final android.widget.EditText targetField = new android.widget.EditText(getContext());
+        targetField.setHint(LocaleController.getString(R.string.KhmerGramReportTargetHint));
+        targetField.setSingleLine(true);
+        targetField.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15);
+        targetField.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, getResourceProvider()));
+        targetField.setHintTextColor(Theme.getColor(Theme.key_dialogTextGray3, getResourceProvider()));
+        if (currentUser != null && currentUser.username != null && !currentUser.username.isEmpty()) {
+            targetField.setText("@" + currentUser.username);
+        } else if (currentChat != null && currentChat.username != null && !currentChat.username.isEmpty()) {
+            targetField.setText("@" + currentChat.username);
+        }
+        container.addView(targetField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8));
+
+        final android.widget.EditText noteField = new android.widget.EditText(getContext());
+        noteField.setHint(LocaleController.getString(R.string.KhmerGramReportNoteHint));
+        noteField.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        noteField.setMinLines(2);
+        noteField.setMaxLines(4);
+        noteField.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15);
+        noteField.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, getResourceProvider()));
+        noteField.setHintTextColor(Theme.getColor(Theme.key_dialogTextGray3, getResourceProvider()));
+        container.addView(noteField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), getResourceProvider());
+        builder.setTitle(LocaleController.getString(R.string.KhmerGramReportScam));
+        builder.setView(container);
+        builder.setPositiveButton(LocaleController.getString(R.string.Send), (dialog, which) -> {
+            String target = targetField.getText() == null ? "" : targetField.getText().toString().trim();
+            String note = noteField.getText() == null ? "" : noteField.getText().toString().trim();
+            if (target.isEmpty()) {
                 return;
             }
-            // Insert into the input only; the user reviews and sends manually.
-            CharSequence current = chatActivityEnterView.getFieldText();
-            String template = templates[which].toString();
-            if (current != null && current.length() > 0) {
-                chatActivityEnterView.setFieldText(current + " " + template);
-            } else {
-                chatActivityEnterView.setFieldText(template);
-            }
+            String kind = target.startsWith("http://") || target.startsWith("https://") ? "url"
+                : (target.startsWith("@") ? "username" : "domain");
+            KhmerGramBackend.submitScamReport(getContext(), kind, target, "scam", note, ok -> {
+                if (getContext() == null) return;
+                BulletinFactory.of(ChatActivity.this).createSimpleBulletin(
+                    ok ? R.raw.contact_check : R.raw.error,
+                    LocaleController.getString(ok ? R.string.KhmerGramReportSent : R.string.KhmerGramReportFailed)
+                ).show();
+            });
         });
-        builder.setNegativeButton(LocaleController.getString(R.string.Close), null);
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
         showDialog(builder.create());
     }
 

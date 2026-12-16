@@ -7041,6 +7041,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (!onlySelect && folderId == 0 && communityId == 0) {
             getMediaDataController().checkStickers(MediaDataController.TYPE_EMOJI);
+            checkKhmerGramBackend();
         }
         if (searchViewPager != null) {
             searchViewPager.onResume();
@@ -14652,5 +14653,48 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         keys.add(Theme.key_dialogButtonSelector);
         keys.add(Theme.key_actionBarDefaultSubmenuItem);
         keys.add(Theme.key_actionBarDefaultSubmenuBackground);
+    }
+
+    private void checkKhmerGramBackend() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        KhmerGramSafety.ensureDynamicBlocklistLoaded(ctx);
+        KhmerGramBackend.syncBlocklistIfNeeded(ctx);
+        KhmerGramBackend.fetchAnnouncementsIfNeeded(ctx, announcement -> {
+            if (getParentActivity() == null || announcement == null) {
+                return;
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+            builder.setTitle(announcement.displayTitle());
+            builder.setMessage(announcement.displayBody());
+            builder.setPositiveButton(LocaleController.getString(R.string.OK), (d, w) -> KhmerGramBackend.dismissAnnouncement(ctx, announcement.id));
+            builder.setOnDismissListener(d -> KhmerGramBackend.dismissAnnouncement(ctx, announcement.id));
+            showDialog(builder.create());
+        });
+        KhmerGramBackend.checkForUpdate(ctx, false, info -> {
+            if (getParentActivity() == null || info == null || !info.updateAvailable) {
+                return;
+            }
+            StringBuilder msg = new StringBuilder();
+            if (info.notes != null && !info.notes.isEmpty()) {
+                msg.append(info.notes);
+            }
+            if (info.sha256 != null && !info.sha256.isEmpty()) {
+                if (msg.length() > 0) msg.append("\n\n");
+                msg.append("SHA-256: ").append(info.sha256);
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+            builder.setTitle(LocaleController.formatString(R.string.KhmerGramUpdateTitle, info.versionName));
+            if (msg.length() > 0) {
+                builder.setMessage(msg.toString());
+            }
+            builder.setPositiveButton(LocaleController.getString(R.string.KhmerGramUpdateDownload), (d, w) -> org.telegram.messenger.browser.Browser.openUrl(getParentActivity(), info.downloadUrl));
+            if (!info.mandatory) {
+                builder.setNegativeButton(LocaleController.getString(R.string.Close), null);
+            }
+            showDialog(builder.create());
+        });
     }
 }

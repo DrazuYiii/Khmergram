@@ -1,7 +1,10 @@
 package org.telegram.ui;
 
+import android.content.Context;
+
 import org.telegram.messenger.R;
 
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -27,7 +30,21 @@ public final class KhmerGramSafety {
         "rebrand.ly", "bl.ink", "s.id", "gg.gg", "v.gd", "qr.ae"
     };
 
+    private static volatile ArrayList<KhmerGramBackend.BlocklistEntry> dynamicEntries = new ArrayList<>();
+
     private KhmerGramSafety() {
+    }
+
+    public static void reloadDynamicBlocklist(Context context) {
+        if (context != null) {
+            dynamicEntries = KhmerGramBackend.getCachedBlocklist(context);
+        }
+    }
+
+    public static void ensureDynamicBlocklistLoaded(Context context) {
+        if (dynamicEntries.isEmpty() && context != null) {
+            dynamicEntries = KhmerGramBackend.getCachedBlocklist(context);
+        }
     }
 
     /** Returns a RISK_* value for an incoming message text. */
@@ -124,7 +141,40 @@ public final class KhmerGramSafety {
                 dots++;
             }
         }
-        return dots >= 4;
+        if (dots >= 4) {
+            return true;
+        }
+
+        // Dynamic blocklist entries synced from backend.
+        ArrayList<KhmerGramBackend.BlocklistEntry> entries = dynamicEntries;
+        for (int i = 0; i < entries.size(); i++) {
+            KhmerGramBackend.BlocklistEntry entry = entries.get(i);
+            if ("domain".equals(entry.kind)) {
+                if (host.equals(entry.value) || host.endsWith("." + entry.value)) {
+                    return true;
+                }
+            } else if ("url_pattern".equals(entry.kind)) {
+                if (matchesWildcard(lower, entry.value) || matchesWildcard(host, entry.value)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesWildcard(String text, String pattern) {
+        if (pattern == null || pattern.isEmpty()) return false;
+        StringBuilder regex = new StringBuilder("^.*");
+        for (int i = 0; i < pattern.length(); i++) {
+            char c = pattern.charAt(i);
+            if (c == '*') {
+                regex.append(".*");
+            } else {
+                regex.append(Pattern.quote(String.valueOf(c)));
+            }
+        }
+        regex.append(".*$");
+        return Pattern.compile(regex.toString(), Pattern.CASE_INSENSITIVE).matcher(text).matches();
     }
 
     public static int warningStringRes(int risk) {
