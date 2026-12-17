@@ -91,6 +91,7 @@ public final class KhmerGramBackend {
             this.bodyKm = bodyKm;
             this.titleEn = titleEn;
             this.bodyEn = bodyEn;
+            this.priority = priority;
         }
 
         public String displayTitle() {
